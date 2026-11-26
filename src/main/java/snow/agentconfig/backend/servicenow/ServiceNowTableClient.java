@@ -85,4 +85,38 @@ public class ServiceNowTableClient {
                 .bodyToMono(String.class)
                 .block();
     }
+
+    public String createRecord(String table, String requestBody) {
+        String accessToken = authService.getAccessToken();
+
+        String url = properties.getBaseUrl() + "/api/now/table/" + table;
+
+        return webClient
+                .post()
+                .uri(url)
+                .headers(headers -> headers.setBearerAuth(accessToken))
+                .header("Content-Type", "application/json")
+                .header("Accept", "application/json")
+                .bodyValue(requestBody)
+                .retrieve()
+                .bodyToMono(String.class)
+                .block();
+    }
+
+    public String updateRecord(String table, String sysId, String requestBody) {
+        String accessToken = authService.getAccessToken();
+
+        String url = properties.getBaseUrl() + "/api/now/table/" + table + "/" + sysId;
+
+        return webClient
+                .put()
+                .uri(url)
+                .headers(headers -> headers.setBearerAuth(accessToken))
+                .header("Content-Type", "application/json")
+                .header("Accept", "application/json")
+                .bodyValue(requestBody)
+                .retrieve()
+                .bodyToMono(String.class)
+                .block();
+    }
 }

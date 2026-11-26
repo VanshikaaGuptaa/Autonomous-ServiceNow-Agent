@@ -32,16 +32,37 @@ public class GeminiRequirementAnalyzer implements RequirementAnalyzer {
         try {
             Map<String, Object> requestBody = buildGeminiRequest(requirement);
             
-            String responseJson = webClient.post()
-                    .uri(uriBuilder -> uriBuilder
-                            .path("/v1beta/models/gemini-3.6-flash:generateContent")
-                            .queryParam("key", apiKey)
-                            .build())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .bodyValue(requestBody)
-                    .retrieve()
-                    .bodyToMono(String.class)
-                    .block();
+            String responseJson = null;
+            int maxRetries = 3;
+            long backoffMs = 2000;
+
+            for (int i = 0; i <= maxRetries; i++) {
+                try {
+                    responseJson = webClient.post()
+                            .uri(uriBuilder -> uriBuilder
+                                    .path("/v1beta/models/gemini-3.6-flash:generateContent")
+                                    .queryParam("key", apiKey)
+                                    .build())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .bodyValue(requestBody)
+                            .retrieve()
+                            .bodyToMono(String.class)
+                            .block();
+                    break;
+                } catch (Exception e) {
+                    if (e.getMessage() != null && e.getMessage().contains("429") && i < maxRetries) {
+                        try {
+                            Thread.sleep(backoffMs);
+                            backoffMs *= 2;
+                        } catch (InterruptedException ie) {
+                            Thread.currentThread().interrupt();
+                            throw new RuntimeException("Interrupted during retry backoff", ie);
+                        }
+                    } else {
+                        throw e;
+                    }
+                }
+            }
 
             JsonNode root = objectMapper.readTree(responseJson);
             JsonNode candidates = root.path("candidates");

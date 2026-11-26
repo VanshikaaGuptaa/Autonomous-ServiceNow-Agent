@@ -19,6 +19,7 @@ public class ConfigurationPlanController {
     private final DocumentationResearchService researchService;
     private final ConfigurationPlannerService plannerService;
     private final PlanValidator planValidator;
+    private final ConfigurationPlanRepository planRepository;
 
     public ConfigurationPlanController(
             RequirementAnalysisService analysisService,
@@ -26,7 +27,8 @@ public class ConfigurationPlanController {
             DependencyAnalysisService dependencyAnalysisService,
             DocumentationResearchService researchService,
             ConfigurationPlannerService plannerService,
-            PlanValidator planValidator
+            PlanValidator planValidator,
+            ConfigurationPlanRepository planRepository
     ) {
         this.analysisService = analysisService;
         this.instanceDiscoveryService = instanceDiscoveryService;
@@ -34,6 +36,7 @@ public class ConfigurationPlanController {
         this.researchService = researchService;
         this.plannerService = plannerService;
         this.planValidator = planValidator;
+        this.planRepository = planRepository;
     }
 
     @PostMapping("/plan")
@@ -111,6 +114,24 @@ public class ConfigurationPlanController {
             } else {
                 result.setStatus("READY_FOR_APPROVAL");
                 result.setApprovalRequired(true);
+                
+                // Persist the plan
+                String planId = java.util.UUID.randomUUID().toString();
+                result.setPlanId(planId);
+                
+                ConfigurationPlanEntity entity = new ConfigurationPlanEntity();
+                entity.setId(planId);
+                entity.setRequirement(request.getRequirement());
+                entity.setIntent(analysis.getIntent());
+                entity.setStatus(PlanLifecycleStatus.PENDING_APPROVAL);
+                entity.setApprovalRequired(true);
+                entity.setActions(plan.getActions());
+                entity.setValidations(plan.getValidations());
+                entity.setCreatedAt(java.time.Instant.now());
+                entity.setUpdatedAt(java.time.Instant.now());
+                entity.setCreatedBy("system");
+                
+                planRepository.save(entity);
             }
 
             return ResponseEntity.ok(result);

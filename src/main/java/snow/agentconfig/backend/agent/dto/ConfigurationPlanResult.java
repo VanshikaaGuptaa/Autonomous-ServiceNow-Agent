@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ConfigurationPlanResult {
+    private String planId;
     private String status; // READY_FOR_APPROVAL, BLOCKED, NEEDS_CLARIFICATION, NO_CHANGES_REQUIRED, INCOMPLETE
     private String requirement;
     private RequirementAnalysis analysis;
@@ -19,6 +20,9 @@ public class ConfigurationPlanResult {
         this.clarificationsRequired = new ArrayList<>();
         this.optionalInformation = new ArrayList<>();
     }
+
+    public String getPlanId() { return planId; }
+    public void setPlanId(String planId) { this.planId = planId; }
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }

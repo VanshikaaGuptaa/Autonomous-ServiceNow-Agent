@@ -91,7 +91,11 @@ public class ConfigurationPlannerService {
             createAction.setReason("Requested object does not exist and needs to be created.");
             createAction.setRisk("LOW");
             createAction.setRequiresApproval(true);
-            createAction.setDependencies(new ArrayList<>());
+            createAction.setDependencies(new java.util.ArrayList<>());
+            
+            java.util.Map<String, Object> fields = new java.util.HashMap<>();
+            fields.put("name", requestedEntityName);
+            createAction.setFields(fields);
             
             List<DocumentationEvidence> evidence = new ArrayList<>(documentation);
             evidence.add(new DocumentationEvidence("DOCUMENTATION", "ServiceNow", "Create Record", "Verified table for " + requestedEntityType, "HIGH"));
